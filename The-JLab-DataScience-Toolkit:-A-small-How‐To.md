@@ -41,3 +41,6 @@ prep = preparation.make("MyNumpyScaler_v0")
 # Run the data preparation on data set:
 preped_data = prep.run(data)
 ```
+
+### Unit Tests
+These are your best friends! Unit tests ensure that the logic of your module is solid, i.e. your module does what it is supposed to do. Besides that, unit tests allow for nice debugging while you are developing your module. **Tip:** Code your module and unit test in parallel. This saves time and you debug your module during its development stage. 
