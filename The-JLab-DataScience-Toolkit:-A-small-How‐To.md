@@ -32,4 +32,12 @@ and it is stored in the data preparation folder. The "classical" way of accessin
 ```
 from workflow.data_preparation.my_numpy_scaling_module import ClassName
 ```
-This if fine, except for the fact that you have to update this line every time you want to use a different data preparation module... This can become annoying really fast. 
+This if fine, except for the fact that you have to update this line every time you want to use a different data preparation module... This can become annoying really fast. Instead, your module will be registered under the name: "MyNumpyScaler_v0". Using this, the above line becomes:
+```
+import workflow.data_preparation as preparation
+
+# Load a specific data preparation module:
+prep = preparation.make("MyNumpyScaler_v0")
+# Run the data preparation on data set:
+preped_data = prep.run(data)
+```
