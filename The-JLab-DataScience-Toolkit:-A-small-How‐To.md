@@ -24,4 +24,12 @@ Imagine you wrote a computational expensive and complex data preparation module 
 All functions that define a specific module are set up in its core class. 
 
 ### The Module Registry
-Another important feature of the workflow is that every module is registered. This supports the idea of exchanging modules in an efficient manner. 
+Another important feature of the workflow is that every module is registered. This supports the idea of exchanging modules in an efficient manner. For example: A module that you just designed is called: 
+```
+my_numpy_scaling_module.py
+```
+and it is stored in the data preparation folder. The "classical" way of accessing this module and its functions would be:
+```
+from workflow.data_preparation.my_numpy_scaling_module import ClassName
+```
+This if fine, except for the fact that you have to update this line every time you want to use a different data preparation module... This can become annoying really fast. 
