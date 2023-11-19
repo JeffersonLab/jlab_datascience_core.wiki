@@ -21,3 +21,7 @@ Imagine you wrote a computational expensive and complex data preparation module 
 ```
 .run(data)
 ```
+All functions that define a specific module are set up in its core class. 
+
+### The Module Registry
+Another important feature of the workflow is that every module is registered. This supports the idea of exchanging modules in an efficient manner. 
