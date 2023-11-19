@@ -8,5 +8,5 @@ Nearly every research project conducted at the Jefferson Lab Data Science depart
 4. Run a post analysis (the plots that usually go into your report or publication)
 
 You are most likely working on more than one project, thus it can be cumbersome to repeat these four steps every single time. This is the reason why this repository has been created: Avoid repetitive and redundant work. Shown below is the workflow containing the four steps presented above. The information flows from left to right.
-[jdst_scheme.pdf](https://github.com/JeffersonLab/jlab_datascience_core/files/13404503/jdst_scheme.pdf)
 
+![jdst_scheme](https://github.com/JeffersonLab/jlab_datascience_core/assets/19531538/2c58f59e-60fc-4cd7-9722-c966b6420947)
