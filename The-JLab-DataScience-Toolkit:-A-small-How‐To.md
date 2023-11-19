@@ -14,4 +14,10 @@ You are most likely working on more than one project, thus it can be cumbersome 
 A unique feature of this workflow is that all components are modules that can be exchanged. For example: You want to analyze a data set with a GAN but also with a VAE for comparison. Instead of writing two workflows from scratch, you simply run the workflow above twice, each time with a different model module. The rest stays the same.
 
 ## The Workflow Modules
-From now on, the individual workflow components will be called module. 
+From now on, the individual workflow components will be called module. Each module is dedicated to a certain task (e.g. load data, or train a deep language network). Anyone is welcome to write, design or contribute a new module. However, there a certain rules that will be discusses in the following.
+
+### The Module Core Classes
+Imagine you wrote a computational expensive and complex data preparation module and you wish to hand it over to your colleagues. They might want to know how to run your module, i.e. which functions to call. This can be avoided by agreeing on core functions that EVERY data preparation module has to have. In the above case, the function that runs the data preparation is simply: 
+```
+.run(data)
+```
