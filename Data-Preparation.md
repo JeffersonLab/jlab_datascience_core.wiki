@@ -8,7 +8,7 @@ Methods:
 
 
 ##  Data Preparation  Configuration File
---save_loc
+--save_loc: Path to folder in which data and json configs of the prep object are saved
 
 
 ##  Registered Data Preparation Tool
