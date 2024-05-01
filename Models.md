@@ -2,12 +2,6 @@ Document on one wiki:
 - [X]  core model class
 - [X]  any examples?
 
-Use link:
-https://github.com/JeffersonLab/jlab_datascience_core/wiki/Models
-
-Use example:
-https://github.com/JeffersonLab/SciOptControlToolkit/wiki/Agents
-
 # Models core class
 
 The `Model` class extends `tf.keras.Model`, making it a specialized abstract base class (ABC) for creating machine learning models with TensorFlow. This class is designed to serve as a foundation for defining the architecture of various deep learning models. It provides a structured way to implement custom models by specifying the forward pass behavior and configuration management.
