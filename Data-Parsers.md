@@ -3,9 +3,9 @@
 Currently, all parsers must implement the following functions:
 ### `get_info()`
   * Prints general information about the module and it's use. Preferred implementation uses `print(inspect.getdoc(self))` to print the class docstring. 
-### `save_config()` and `load_config()`
+### `save_config(path: str)` and `load_config(path: str)`
   * Saves/Loads all information needed to rebuild a fresh version of this module. When calling `save(path)`, a config.yaml file will be created at that path.  
-### `save()` and `load()`
+### `save(path: str)` and `load(path: str)`
   * Saves/Loads the full module so you can "pick up where you left off" from a previous run. Normally, these functions will need to save/load the configuration and any internal state. Parsers generally do not have an internal state (no trainable parameters), so this function can be implemented through a call to `save_config()` or `load_config()`. Unlike `save_config()`, `save()` should require a fresh directory to be made by default.
 ### `load_data()`
   * Returns data based on the current configuration of the module. Instead of passing `filepaths` as an argument, this information is stored by the configuration. For now, Pandas DataFrames are the only supported output type. 
