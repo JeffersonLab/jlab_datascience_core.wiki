@@ -70,7 +70,7 @@ and monitor it:
 squeue -u <user_name>
 ```
 
-# Using multiple Nodes and / or GPUs via openmpi and mpi4py
+# Using multiple Nodes and / or GPUs via mpi4py
 Your script might want to execute multiple tasks in parallel. One common tool for this is [mpi4py](https://mpi4py.readthedocs.io/en/stable/). You can either install it with mpich (this is what I used):
 ```
  conda install -c conda-forge mpi4py mpich
@@ -171,3 +171,18 @@ print(f"This is rank {rank} with device {tensor.device}")
 Running this script via mpirun will show, that rank 0-3 use a cuda device: 0,1,2,3, whereas ranks 4-7 also use a cuda device: 0,1,2,3. This is due to the fact that the first four ranks run on node 1 and the last four ranks run on node 2, and each node has 4 GPUs
 
 If you run the above examples, you will see now 8 ranks, where ranks 0-3 utilize the GPUs on one node and ranks 4-7 run on the second node GPUs. The code snippets above where tested with mpi version: mpirun (Open MPI) 4.0.4.
+
+## Resources
+If you do not posses a working conda environment - do not worry. Enter the following directory on the ifarm:
+```
+cd /w/data_science-sciwork18/conda_ifarm_envs/
+```
+There you will find a yml file that covers the basics (i.e. tensorflow, pytorch, torchmetrics, scikit, mpi with mpich,...):
+```
+ifarm_conda_env_27june2024.yml
+```
+You can create your very own conda environment via:
+```
+conda env create --name <NAME_YOUR_ENVIRONMENT> -f ifarm_conda_env_27june2024.yml
+```
+This may take a while (as in: "grab a coffee and work on something else"-while). Once this is done, you should be able to run most of your projects. 
