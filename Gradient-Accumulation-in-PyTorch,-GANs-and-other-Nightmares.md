@@ -26,3 +26,7 @@ optimizer.step()
 
 # Monitor everything and evaluate performance...
 ```
+So far so good. The first item in the above code snippet is important, because it sets all existing gradients (that the model may have) to zero. 
+
+## Autograd
+Item 4 (backpropagation) uses [PyTorch's autograd ](https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html) under the hood. autograd is great, but it sees everything! (Like Sauron from Lord of the Rings, but without the scary eye vibe...) To quote the [autograd manual](https://pytorch.org/tutorials/beginner/introyt/autogradyt_tutorial.html) : "[...] This is where autograd comes in: It tracks the history of every computation. Every computed tensor in your PyTorch model carries a history of its input tensors and the function used to create it [...]" This says it all...
