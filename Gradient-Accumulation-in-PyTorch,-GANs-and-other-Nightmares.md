@@ -30,10 +30,11 @@ So far so good. The first item in the above code snippet is important, because i
 
 ## Autograd
 Item 4 (backpropagation) uses [PyTorch's autograd ](https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html) under the hood. autograd is great, but it sees everything! (Like Sauron from Lord of the Rings, but without the scary eye vibe...) To quote the [autograd manual](https://pytorch.org/tutorials/beginner/introyt/autogradyt_tutorial.html) : "[...] This is where autograd comes in: It tracks the history of every computation. Every computed tensor in your PyTorch model carries a history of its input tensors and the function used to create it [...]" This says it all... 
+
 ## Parameter Gradients
 Once `torch.autograd.backward()` is run, each trainable model parameter has a gradient attached to it. To be more clear:
 ```
-# Model freshly initialized or: optimizer.zero_grad() used:
+# Model freshly initialized:
 for p in model.parameters():
  print(p.grad) #--> Will return either None or 0
 
@@ -43,3 +44,28 @@ loss.backward()
 for p in model.parameters():
   print(p.grad) #--> Returns the actual gradient value
 ```
+Now if one would repeat the above code snippet without using `optimizer.zero_grad()`, the gradients of each parameter would become larger, because they are accumulated. Thus, if you want to be sure that your model receives the proper gradients, you have to use `optimizer.zero_grad()`
+
+## Order does not matter
+We learned that the canonical code to run one optimization step is:
+```
+# Reset
+optimizer.zero_grad()
+
+# Loss computation...
+loss.backward()
+
+# Update parameters:
+optimizer.step()
+```
+But, following the logic we explored so far, the following code yields the same results:
+```
+# Loss computation...
+loss.backward()
+
+# Update parameters:
+optimizer.step()
+# Reset
+optimizer.zero_grad()
+```
+Because the gradients are reset after the optimization step and the model starts the next training iteration without any gradient history.
