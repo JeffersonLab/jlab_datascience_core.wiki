@@ -88,3 +88,24 @@ for _ in range(n_accumulation_steps):
 optimizer.step()
 optimizer.zero_grad()
 ```
+Now why is the loss in the above code snippet normalized ? The reason for this is the simply the fact that one wishes to average over all accumulated gradients. There are situations where this normalization is not required / necessary. In these cases, one may leave out this normalization step. An alternative implementation to the above code snipped could be:
+```
+# Run the gradient accumulation:
+n_accumulation_steps = 5
+for _ in range(n_accumulation_steps):
+   # Draw random samples x from your data:
+   x = ...
+   # Get model response:
+   y_pred = model(x)
+   # Compute the loss...
+   loss = torch.nn.losses.MSE()(y_pred,y_true)
+
+# The loss was has not been normalized, but one prefers to average the gradients nevertheless:
+for p in model.parameters():
+  current_grad = p.grad
+  p.grad = current_grad / n_accumulation_steps #--> Overwrite each gradient with its normalized version
+
+# And now run the optimizer step to use all accumulated (and normalized) gradients:
+optimizer.step()
+optimizer.zero_grad()
+```
