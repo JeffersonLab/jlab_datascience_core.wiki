@@ -68,4 +68,23 @@ optimizer.step()
 # Reset
 optimizer.zero_grad()
 ```
-Because the gradients are reset after the optimization step and the model starts the next training iteration without any gradient history.
+Because the gradients are reset after the optimization step and the model starts the next training iteration without any gradient history. This is why one can run gradient accumulation efficiently in PyTorch.
+
+## Gradient Accumulation
+The following code snippets highlights how gradient accumulation is done in PyTorch:
+```
+# Run the gradient accumulation:
+n_accumulation_steps = 5
+for _ in range(n_accumulation_steps):
+   # Draw random samples x from your data:
+   x = ...
+   # Get model response:
+   y_pred = model(x)
+   # Compute the loss...
+   loss = torch.nn.losses.MSE()(y_pred,y_true)
+   loss = loss / n_accumulation_steps #--> This ensures that the gradients are properly normalized
+
+# And now run the optimizer step to use all accumulated gradients:
+optimizer.step()
+optimizer.zero_grad()
+```
