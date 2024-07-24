@@ -18,7 +18,7 @@ optimizer.zero_grad(set_to_none=True)
 # 2. Get the model predictions:
 y_pred = model(x) #--> Get the model 
 # 3. Formulate the loss:
-loss = torch.nn.losses.MSE()(y_pred,y_true)
+loss = torch.nn.losses.MSELoss()(y_pred,y_true)
 # 4. Run backpropagation:
 loss.backward()
 # 5. Update model weights / biases with a single optimization step:
@@ -81,7 +81,7 @@ for _ in range(n_accumulation_steps):
    # Get model response:
    y_pred = model(x)
    # Compute the loss...
-   loss = torch.nn.losses.MSE()(y_pred,y_true)
+   loss = torch.nn.losses.MSELoss()(y_pred,y_true)
    loss = loss / n_accumulation_steps #--> This ensures that the gradients are properly normalized
 
 # And now run the optimizer step to use all accumulated gradients:
@@ -98,7 +98,7 @@ for _ in range(n_accumulation_steps):
    # Get model response:
    y_pred = model(x)
    # Compute the loss...
-   loss = torch.nn.losses.MSE()(y_pred,y_true)
+   loss = torch.nn.losses.MSELoss()(y_pred,y_true)
 
 # The loss was has not been normalized, but one prefers to average the gradients nevertheless:
 for p in model.parameters():
@@ -108,4 +108,50 @@ for p in model.parameters():
 # And now run the optimizer step to use all accumulated (and normalized) gradients:
 optimizer.step()
 optimizer.zero_grad()
+```
+From a conceptional point of view, both approaches will yield the same results. However, the first implementation is a bit more elegant and efficient as it does not requires an additional for-loop that iterates through all model parameters. 
+
+# Training Step for a GAN - Double the Networks, twice the Fun
+The PyTorch implementation for a GAN with a generator G and a discriminator D may look like this:
+```
+# Define both models G and D somewhere, including the corresponding optimizer:
+G = ...
+D = ...
+g_opt = torch.optim.Adam(parameters=G.parameters,lr=1e-5)
+d_opt = torch.optim.Adam(parameters=D.parameters,lr=1e-4)
+
+# A) Train the generator first:
+
+# Create a noise tensor:
+noise = torch.normal(mean=0.0,std=1.0,size=(1000,20))
+# Produce fake data:
+x_fake = G(noise)
+# And get the discriminator response:
+y_fake = D(x_fake)
+
+# Reset optimizer:
+g_opt.zero_grad(set_to_none=True)
+
+# Compute loss:
+g_loss = torch.nn.losses.BCELoss()(y_fake,torch.ones_like(y_fake))
+# Run backpropagation:
+g_loss.backward(retain_graph=True)
+
+# And update the weights:
+g_opt.step()
+
+# B) Train the Discriminator:
+
+# Get discriminator response on real data:
+y_real = D(x_real)
+# Already computed the discriminator response on the fake / generated data, so proceed to the loss computation:
+# Do not forget to reset the optimizer:
+d_opt.zero_grad(set_to_none=True)
+d_loss = torch.nn.losses.BCELoss()(y_fake,torch.zeros_like(y_fake)) + torch.nn.BCELoss()(y_real,torch.ones_like(y_real))
+d_loss.backward()
+
+# And update the discriminator weights:
+d_opt.step()
+
+# rinse and repeat....
 ```
