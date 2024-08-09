@@ -71,7 +71,7 @@ squeue -u <user_name>
 ```
 
 # Using multiple Nodes and / or GPUs via mpi4py
-Your script might want to execute multiple tasks in parallel. One common tool for this is [mpi4py](https://mpi4py.readthedocs.io/en/stable/). You can either install it with mpich (this is what I used):
+Your script might want to execute multiple tasks in parallel. One common tool for this is [mpi4py](https://mpi4py.readthedocs.io/en/stable/). You can either install it with mpich:
 ```
  conda install -c conda-forge mpi4py mpich
 ```
@@ -79,13 +79,16 @@ or with (the very common) openmpi:
 ```
 conda install -c conda-forge mpi4py openmpi
 ```
-More details about installation options can be found [here](https://mpi4py.readthedocs.io/en/latest/install.html).
+I tried both methods and they worked equally well for me. More details about installation options can be found [here](https://mpi4py.readthedocs.io/en/latest/install.html).
 
 If we go back to the example above: We wish to use 3 GPUs and we want that each rank has exactly one GPU. In interactive mode, we need to modify our commands to:
 ```
 salloc --gres gpu:TitanRTX:3 --partition gpu --nodes 1 --ntasks-per-node=3 --time=05:00:00 --mem=128GB (allocate the required resources)
 srun --pty bash 
+# If you installed mpi4py with openmpi:
 mpirun --mca btl_tcp_port_min_v4 32768 --mca btl_tcp_port_range_v4 28230 python <full_path_to_your_script>/<your_script>.py
+# Or if you installed mpi4py with mpich:
+mpirun python <full_path_to_your_script>/<your_script>.py
 ```
 Similarly, the batch submission script needs to be changed to:
 ```
@@ -110,7 +113,10 @@ CUDNN_PATH=$(dirname $(python -c "import nvidia.cudnn;print(nvidia.cudnn.__file_
 export LD_LIBRARY_PATH=$CUDNN_PATH/lib:$CONDA_PREFIX/lib/:$LD_LIBRARY_PATH
 
 # Run your script via mpi
+# openmpi installation:
 mpirun --mca btl_tcp_port_min_v4 32768 --mca btl_tcp_port_range_v4 28230 python <full_path_to_your_script>/<your_script>.py
+# or mpich installation:
+mpirun python <full_path_to_your_script>/<your_script>.py
 ```
 Now we make things a bit more interesting and try to run on 2 nodes with 4 GPUs each. The corresponding allocation looks like:
 ```
@@ -139,7 +145,11 @@ source activate <YOUR_ENVIRONMENT>
 CUDNN_PATH=$(dirname $(python -c "import nvidia.cudnn;print(nvidia.cudnn.__file__)"))
 export LD_LIBRARY_PATH=$CUDNN_PATH/lib:$CONDA_PREFIX/lib/:$LD_LIBRARY_PATH
 
+# mpi4py installed with openmpi:
 mpirun --mca btl_tcp_port_min_v4 32768 --mca btl_tcp_port_range_v4 28230 python <full_path_to_your_script>/<your_script>.py
+
+# mpi4py installed with mpich:
+mpirun python <full_path_to_your_script>/<your_script>.py
 ```
 The additional command `-mca btl_tcp_port_min_v4 32768 --mca btl_tcp_port_range_v4 28230` ensures that mpi runs across different nodes. Technically, this addition should not be needed, but for some reason it is required to run on multiple jlab nodes.
 
