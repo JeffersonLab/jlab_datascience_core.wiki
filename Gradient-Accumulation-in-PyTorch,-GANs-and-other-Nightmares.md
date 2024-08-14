@@ -109,9 +109,10 @@ for p in model.parameters():
 optimizer.step()
 optimizer.zero_grad()
 ```
-From a conceptional point of view, both approaches will yield the same results. However, the first implementation is a bit more elegant and efficient as it does not requires an additional for-loop that iterates through all model parameters. There are many resources online that nicely explain gradient accumulation in PyTorch. I will just list the two that helped me personally the most:
+From a conceptional point of view, both approaches will yield the same results. However, the first implementation is a bit more elegant and efficient as it does not requires an additional for-loop that iterates through all model parameters. There are many resources online that nicely explain gradient accumulation in PyTorch. I will just list the three that helped me personally the most:
 1. [Nikita Kozodois blog](https://kozodoi.me/blog/20210219/gradient-accumulation)
 2. [Saurav Maheshkar in Weights & Biases](https://wandb.ai/wandb_fc/tips/reports/How-To-Implement-Gradient-Accumulation-in-PyTorch--VmlldzoyMjMwOTk5)
+3. [Discussion on PyTorch forum](https://discuss.pytorch.org/t/accumulating-gradients/30020)
 
 # Training Step for a GAN - Double the Networks, twice the Fun
 The PyTorch implementation for a GAN with a generator G and a discriminator D may look like this:
@@ -193,4 +194,23 @@ d_opt.zero_grad(set_to_none=True)
 
 # rinse and repeat....
 ```
-One will notice that the training will not converge properly. Now why is that ? The reason for this is autograd, because it sees all gradients. The line `g_loss.backward(retain_graph=True)` runs the loss backwards through the generator AND the discriminator, because the latter is part of the GAN. This means that autograd attaches a gradient to every trainable parameter within the discriminator network. So the discriminator already holds gradient information for each parameter. If we now perform the actual discriminator training via: `d_loss.backward()` we add the gradients that we are actually interested in, on top of those from the generator backpropagation. What a disaster! 
+One will notice that the training will not converge properly. Now why is that ? The reason for this is autograd, because it sees all gradients. The line `g_loss.backward(retain_graph=True)` runs the loss backwards through the generator AND the discriminator, because the latter is part of the GAN. This means that autograd attaches a gradient to every trainable parameter within the discriminator network. So the discriminator already holds gradient information for each parameter. If we now perform the actual discriminator training via: `d_loss.backward()` we add the gradients that we are actually interested in, on top of those from the generator backpropagation. What a disaster! The above code snippet can be used, if we make the following changes to it:
+```
+# Tell autograd that we do not want to keep track of the discriminator gradients
+for param in D.parameters():
+  param.requires_grad = False
+
+# Compute generator loss and update generator:
+g_opt.step()
+g_opt.zero_grad(set_to_none=True)
+
+# Now re-register the discriminator gradients again:
+for param in D.parameters():
+  param.requires_grad = True
+
+# Compute discriminator loss update discriminator:
+d_opt.step()
+d_opt.zero_grad(set_to_none=True)
+```
+
+Now there is no apparent reason for coding the GAN training in this way, because we have to add more lines and handle two additional for-loops. But, the code above will work as expected and allow the GAN to converge.
