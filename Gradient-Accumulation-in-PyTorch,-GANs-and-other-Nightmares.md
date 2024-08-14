@@ -88,7 +88,7 @@ for _ in range(n_accumulation_steps):
 optimizer.step()
 optimizer.zero_grad()
 ```
-Now why is the loss in the above code snippet normalized ? The reason for this is the simply the fact that one wishes to average over all accumulated gradients. There are situations where this normalization is not required / necessary. In these cases, one may leave out this normalization step. An alternative implementation to the above code snipped could be:
+Now why is the loss in the above code snippet normalized ? The reason for this is simply the fact that one wishes to average over all accumulated gradients. There are situations where this normalization is not required / necessary. In these cases, one may leave out this normalization step. An alternative implementation to the above code snipped could be:
 ```
 # Run the gradient accumulation:
 n_accumulation_steps = 5
