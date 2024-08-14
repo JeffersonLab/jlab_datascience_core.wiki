@@ -158,7 +158,10 @@ d_opt.step()
 
 # rinse and repeat....
 ```
-The above code also works if we swap the order and train the discriminator first and then the generator. Now the following code will break the GAN training:
+The above code also works if we swap the order and train the discriminator first and then the generator. 
+
+## Resetting the Gradients at the End of the GAN Training Step
+Now the following code will break the GAN training:
 ```
 # A) Train the generator first:
 
@@ -214,3 +217,6 @@ d_opt.zero_grad(set_to_none=True)
 ```
 
 Now there is no apparent reason for coding the GAN training in this way, because we have to add more lines and handle two additional for-loops. But, the code above will work as expected and allow the GAN to converge.
+
+## Gradient Accumulation for a GAN
+The previously discussed code snippet offers no clear advantage, except for adding the gradient accumulation functionality. 
