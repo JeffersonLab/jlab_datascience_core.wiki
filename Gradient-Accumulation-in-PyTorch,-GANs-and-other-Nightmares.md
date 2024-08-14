@@ -155,3 +155,40 @@ d_opt.step()
 
 # rinse and repeat....
 ```
+The above code also works if we swap the order and train the discriminator first and then the generator. Now the following code will break the GAN training:
+```
+# A) Train the generator first:
+
+# Create a noise tensor:
+noise = torch.normal(mean=0.0,std=1.0,size=(1000,20))
+# Produce fake data:
+x_fake = G(noise)
+# And get the discriminator response:
+y_fake = D(x_fake)
+
+# Compute loss:
+g_loss = torch.nn.losses.BCELoss()(y_fake,torch.ones_like(y_fake))
+# Run backpropagation:
+g_loss.backward(retain_graph=True)
+
+# And update the weights:
+g_opt.step()
+# Reset optimizer:
+g_opt.zero_grad(set_to_none=True)
+
+# B) Train the Discriminator:
+
+# Get discriminator response on real data:
+y_real = D(x_real)
+# Already computed the discriminator response on the fake / generated data, so proceed to the loss computation:
+d_loss = torch.nn.losses.BCELoss()(y_fake,torch.zeros_like(y_fake)) + torch.nn.BCELoss()(y_real,torch.ones_like(y_real))
+d_loss.backward()
+
+# And update the discriminator weights:
+d_opt.step()
+# Do not forget to reset the optimizer:
+d_opt.zero_grad(set_to_none=True)
+
+# rinse and repeat....
+```
+One will notice that the training will not converge properly. Now why is that ? The reason for this is autograd, because it sees all gradients. The line `g_loss.backward(retain_graph=True)` runs the loss backwards through the generator AND the discriminator, because the latter is part of the GAN. This means that autograd attaches a gradient to every trainable parameter within the discriminator network. 
